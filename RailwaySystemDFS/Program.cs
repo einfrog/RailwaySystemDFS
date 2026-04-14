@@ -4,75 +4,113 @@ namespace RailwaySystemDFS;
 
 class Program
 {
-    private static HashSet<uint> _visitedIds = new();
-
+    // TODO: why async?
     static async Task Main(string[] args)
     {
-        var oebb = new Graph<StationProperty, RailEdgeProperty>();
+        var network = new Graph<StationProperty, RailEdgeProperty>();
         var loader = new OebbLoader();
 
         Console.WriteLine("--- ÖBB Railway Graph System ---");
-        Console.WriteLine("Parsing GTFS files... this may take a moment.");
-        loader.LoadOebbGraph(oebb);
-        Console.WriteLine($"Graph Loaded: {oebb.GetVertices().Count()} stations found.");
+        Console.WriteLine("Parsing GTFS Files ...");
+        loader.LoadOebbGraph(network);
+        Console.WriteLine($"Graph loaded with {network.Vertices.Count} vertices and {network.Edges.Count} edges.");
 
-        ScottPlotVisualizer.Visualize(oebb, "oebbnetz.png");
+        ScottPlotVisualizer.VisualizeGraph(network, "oebbnetz.png");
 
-        // TODO: user input with opensearch??
-        // Find our start and end points
-        var start = oebb.GetVertices().FirstOrDefault(v => v.Property.Name.Contains("St. Pölten Hauptbahnhof"));
-        var end = oebb.GetVertices().FirstOrDefault(v => v.Property.Name.Contains("Sölling"));
+        Vertex<StationProperty>? start;
+        Vertex<StationProperty>? end;
 
-        // TODO: input which station / line is "broken down"
-        
+        do
+        {
+            start = GetStationFromUser(network, "start station");
+            end = GetStationFromUser(network, "target station");
+
+            if (start == end)
+            {
+                Console.WriteLine("Pick two different stations.");
+            }
+        } while (start == end);
+
         if (start != null && end != null)
         {
-            Console.WriteLine($"\nSearching for path: {start.Property.Name} -> {end.Property.Name}");
+            Console.WriteLine($"Initiating DFS: {start.Property.Name} -> {end.Property.Name}");
 
+            var dfs = new DepthFirstSearch();
             List<Vertex<StationProperty>> path = new();
-            if (FindPathDFS(oebb, start, end, path))
+
+            if (dfs.FindPath(network, start, end, path))
             {
-                Console.WriteLine("\nSUCCESS! Route found:");
+                Console.WriteLine("[DFS SUCCESS] Route found:");
                 Console.WriteLine(string.Join(" -> ", path.Select(v => v.Property.Name)));
+
+                // TODO: ScottPlot with taken route
+                ScottPlotVisualizer.VisualizePath(network, path, "oebb_result_path.png");
             }
             else
             {
-                Console.WriteLine("\nNo path found between these stations within the data subset.");
+                Console.WriteLine("[DFS FAILED] No path exists between these stations.");
             }
-        }
-        else
-        {
-            Console.WriteLine("Error: Could not find one of the stations. Check stops.txt spelling.");
         }
     }
 
-    public static bool FindPathDFS(
-        Graph<StationProperty, RailEdgeProperty> graph,
-        Vertex<StationProperty> current,
-        Vertex<StationProperty> target,
-        List<Vertex<StationProperty>> path)
+    // Because I need the exact names from the stops.txt, I need to validate user input.
+    static Vertex<StationProperty>? GetStationFromUser(Graph<StationProperty, RailEdgeProperty> graph, string label)
     {
-        path.Add(current);
-        _visitedIds.Add(current.Property.Id);
-
-        // Success condition
-        if (current.Property.Id == target.Property.Id) return true;
-
-        // Get all outgoing edges from the current vertex
-        var outgoingEdges = graph.GetEdges().Where(e => e.Property.Source.Property.Id == current.Property.Id);
-
-        foreach (var edge in outgoingEdges)
+        // Purposefully create an absolute loop, so the method continues until a valid station is found.
+        while (true)
         {
-            var neighbor = edge.Property.Target;
+            Console.Write($"Enter {label} (search term): ");
+            string? input = Console.ReadLine()?.Trim();
 
-            if (!_visitedIds.Contains(neighbor.Property.Id))
+            // If nothing was input, jump right back up to the loop.
+            if (string.IsNullOrEmpty(input)) continue;
+
+            List<Vertex<StationProperty>> matches = new List<Vertex<StationProperty>>();
+
+            foreach (var v in graph.GetVertices())
             {
-                if (FindPathDFS(graph, neighbor, target, path)) return true;
+                // Check if the name contains the input (case-insensitive)
+                if (v.Property.Name.Contains(input, StringComparison.OrdinalIgnoreCase))
+                {
+                    matches.Add(v);
+                }
+            }
+
+            if (matches.Count == 0)
+            {
+                Console.WriteLine("No stations found. Try again.");
+                continue;
+            }
+
+            // If there is only one match, then I can assume that this is the right one.
+            if (matches.Count == 1)
+            {
+                Console.Write($"Did you mean: {matches[0].Property.Name}? y / n");
+                Console.WriteLine();
+                // Users may enter their choice as a number (since matches are presented with indices (1-based).
+                if (Console.ReadLine() == "y")
+                {
+                    return matches[0];
+                }
+
+                continue;
+            }
+
+            Console.WriteLine($"Multiple matches found for '{input}':");
+
+            // Provide a maximum of 15 Matches.
+            for (int i = 0; i < Math.Min(matches.Count, 15); i++)
+            {
+                Console.WriteLine($"{i + 1}. {matches[i].Property.Name}");
+            }
+
+            Console.Write("Enter choice (0 to search again): ");
+            // Users may enter their choice as a number (since matches are presented with indices (1-based).
+            if (int.TryParse(Console.ReadLine(), out int choice) && choice > 0 && choice <= matches.Count)
+            {
+                // Choice is based on a 1-based match list, but the matches list itself is 0-based.
+                return matches[choice - 1];
             }
         }
-
-        // Backtrack if no path found in this branch
-        path.RemoveAt(path.Count - 1);
-        return false;
     }
 }

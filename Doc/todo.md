@@ -24,8 +24,9 @@
   4. Reflection on the project (approx. 1 min)
 
 # TODO
-- implement DFS via the DataStructure/Graph Library
-- ...
+- refactor DFS
+- somehow keep track of tripIDs to specify which line is "broken down"
+- relative paths for .txt files
 
 
 
@@ -37,9 +38,3 @@
 - Usage of Inheritance, Polymorphism, and Generics
 - application based on the algorithm
 - delete todo file
-
-### Practical applications ideas:
-- maze solving
-- cycle detection (e.g. circle line in public transit)
-- how far can i go from a certain station (as train watcher)
-- Determining whether a species is closer to one species or another in a phylogenetic tree.

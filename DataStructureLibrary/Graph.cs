@@ -6,14 +6,14 @@ public class Graph<TVertexProperty, TEdgeProperty>
 {
     // Fields
     // In a field declaration, readonly means you can only assign the field during the declaration or in a constructor in the same class. 
-    private readonly LinkedList<Vertex<TVertexProperty>> _vertices;
-    private readonly LinkedList<Edge<Vertex<TVertexProperty>, TEdgeProperty>> _edges;
+    public readonly LinkedList<Vertex<TVertexProperty>> Vertices;
+    public readonly LinkedList<Edge<Vertex<TVertexProperty>, TEdgeProperty>> Edges;
 
     // Constructors
     public Graph()
     {
-        _vertices = new LinkedList<Vertex<TVertexProperty>>();
-        _edges = new LinkedList<Edge<Vertex<TVertexProperty>, TEdgeProperty>>();
+        Vertices = new LinkedList<Vertex<TVertexProperty>>();
+        Edges = new LinkedList<Edge<Vertex<TVertexProperty>, TEdgeProperty>>();
     }
 
     // Methods
@@ -26,7 +26,7 @@ public class Graph<TVertexProperty, TEdgeProperty>
         if (v == null)
         {
             Vertex<TVertexProperty> newV = new Vertex<TVertexProperty>(name);
-            _vertices.AddLast(newV);
+            Vertices.AddLast(newV);
 
             return newV;
         }
@@ -85,16 +85,16 @@ public class Graph<TVertexProperty, TEdgeProperty>
             
             // v4
             // deleteEdgeList.RemoveAll();
-            _edges.RemoveAll(e => (e.Property.Source == v || e.Property.Target == v));
+            Edges.RemoveAll(e => (e.Property.Source == v || e.Property.Target == v));
 
             // remove the vertex
-            _vertices.Remove(v);
+            Vertices.Remove(v);
         }
     }
 
     public Vertex<TVertexProperty>? HasVertex(string name)
     {
-        foreach (Vertex<TVertexProperty> v in _vertices)
+        foreach (Vertex<TVertexProperty> v in Vertices)
         {
             if (v.Property.Name == name)
                 return v;
@@ -122,7 +122,7 @@ public class Graph<TVertexProperty, TEdgeProperty>
         {
             Edge<Vertex<TVertexProperty>, TEdgeProperty> newE =
                 new Edge<Vertex<TVertexProperty>, TEdgeProperty>(source, target);
-            _edges.AddLast(newE);
+            Edges.AddLast(newE);
             return newE;
         }
 
@@ -137,7 +137,7 @@ public class Graph<TVertexProperty, TEdgeProperty>
         // If yes, remove it
         if (e != null)
         {
-            _edges.Remove(e);
+            Edges.Remove(e);
         }
         else
         {
@@ -150,7 +150,7 @@ public class Graph<TVertexProperty, TEdgeProperty>
     {
         if (source == null || target == null) return null;
 
-        foreach (Edge<Vertex<TVertexProperty>, TEdgeProperty> e in _edges)
+        foreach (Edge<Vertex<TVertexProperty>, TEdgeProperty> e in Edges)
         {
             if ((e.Property.Source == source) &&
                 (e.Property.Target == target))
@@ -162,23 +162,23 @@ public class Graph<TVertexProperty, TEdgeProperty>
     
     public IEnumerable<Edge<Vertex<TVertexProperty>, TEdgeProperty>> GetEdges()
     {
-        return _edges;
+        return Edges;
     }
     
     public IEnumerable<Vertex<TVertexProperty>> GetVertices()
     {
-        return _vertices;
+        return Vertices;
     }
 
     // Graph
     public void PrintGraph()
     {
-        Console.WriteLine("Total Vertex Number: " + _vertices.Count);
-        Console.WriteLine("Total Edge Number: " + _edges.Count);
+        Console.WriteLine("Total Vertex Number: " + Vertices.Count);
+        Console.WriteLine("Total Edge Number: " + Edges.Count);
         Console.WriteLine("======================");
 
         // vertex list
-        foreach (Vertex<TVertexProperty> v in _vertices)
+        foreach (Vertex<TVertexProperty> v in Vertices)
         {
             Console.WriteLine(v);
             // Console.WriteLine($"V({v.Id}) = {v.Name}");
@@ -187,7 +187,7 @@ public class Graph<TVertexProperty, TEdgeProperty>
         Console.WriteLine("======================");
 
         // edge list
-        foreach (Edge<Vertex<TVertexProperty>, TEdgeProperty> e in _edges)
+        foreach (Edge<Vertex<TVertexProperty>, TEdgeProperty> e in Edges)
         {
             Console.WriteLine(e);
             // Console.WriteLine($"E({e.Id}) = V({e.Source.Name}) -- V({e.Target.Name})");
