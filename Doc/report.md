@@ -26,7 +26,7 @@ Name: Johanna Mayr
 - https://www.geeksforgeeks.org/dsa/applications-of-depth-first-search/
 - https://en.wikipedia.org/wiki/Universally_unique_identifier
 - https://learn.microsoft.com/de-de/dotnet/api/system.collections.generic.hashset-1?view=net-8.0
-- https://data.oebb.at/de/datensaetze~soll-fahrplan-gtfs (used dataset, downloaded in April 2026)
+- https://data.oebb.at/de/datensaetze (used dataset: GTFS Fahrplan, downloaded in April 2026)
 - https://en.wikipedia.org/wiki/GTFS
 - https://scottplot.net/cookbook/5/Legend/
 - https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0
@@ -35,5 +35,6 @@ Name: Johanna Mayr
 - https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.where?view=net-8.0
 - https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/jump-statements
 - https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements
+- https://learn.microsoft.com/en-us/dotnet/api/system.stringcomparer.ordinalignorecase?view=net-10.0
 
 

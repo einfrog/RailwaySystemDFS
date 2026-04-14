@@ -27,6 +27,8 @@
 - refactor DFS
 - somehow keep track of tripIDs to specify which line is "broken down"
 - relative paths for .txt files
+- fix console issues for dotnet run
+- fix file path saving location for result diagrams
 
 
 

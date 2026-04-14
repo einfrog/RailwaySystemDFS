@@ -64,6 +64,16 @@ public class OebbLoader
             }
         }
 
+        // In routes.txt, the names of the routes are contained. It has the fields:
+        // route_id,agency_id,route_short_name,route_long_name,route_type
+        var routeLookup = File.ReadAllLines("./Assets/routes.txt").Skip(1)
+            .Select(l => l.Split(',')).ToDictionary(c => c[0].Trim('"'), c => c[2].Trim('"'));
+    
+        // A trip is a specific train driving a route. It's connected to a route. The fiel trips.txt contains the fields:
+        // route_id,service_id,trip_id,shape_id,trip_headsign,trip_short_name,direction_id,block_id
+        var tripToRoute = File.ReadAllLines("./Assets/trips.txt").Skip(1)
+            .Select(l => l.Split(',')).ToDictionary(c => c[2].Trim('"'), c => routeLookup[c[0].Trim('"')]);
+        
         // In the stop_times.txt, the timetable provided by the ÖBB is contained.
         // It has the fields: trip_id,arrival_time,departure_time,stop_id,stop_sequence,stop_headsign,pickup_type,drop_off_type,shape_dist_traveled
         var timeLines = File
@@ -92,10 +102,22 @@ public class OebbLoader
                 // Only add edge if it is still the same trip (= same trip_id, which we stored in currentTripId)
                 if (currentTripId == lastTripId && lastStation != null && lastStation != currentStation)
                 {
-                    if (graph.HasEdge(lastStation, currentStation) == null)
+                    string routeName = tripToRoute.GetValueOrDefault(currentTripId, "Unknown");
+
+                    // Check if the physical track already exists between these two stations
+                    var existingEdge = graph.HasEdge(lastStation, currentStation);
+
+                    if (existingEdge != null)
                     {
-                        var edge = graph.AddEdge(lastStation, currentStation);
-                        edge?.Property.TripId = currentTripId;
+                        // The track already exists, add this new train line to it. (HashSet ignores duplicate)
+                        existingEdge.Property.RouteNames.Add(routeName);
+                    }
+                    else
+                    {
+                        // New train track
+                        var newEdge = graph.AddEdge(lastStation, currentStation);
+                        newEdge.Property.TripId = currentTripId;
+                        newEdge.Property.RouteNames.Add(routeName);
                     }
                 }
 
@@ -107,7 +129,6 @@ public class OebbLoader
                 // so we don't create "teleporting" edges across the filter gap.
                 lastStation = null;
             }
-
             lastTripId = currentTripId;
         }
     }

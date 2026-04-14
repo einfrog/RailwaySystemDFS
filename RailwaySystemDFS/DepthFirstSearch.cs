@@ -10,7 +10,8 @@ public class DepthFirstSearch
     public bool FindPath(Graph<StationProperty, RailEdgeProperty> graph,
         Vertex<StationProperty> current,
         Vertex<StationProperty> target,
-        List<Vertex<StationProperty>> path)
+        List<Vertex<StationProperty>> path,
+        HashSet<string> brokenLines)
     {
         // Add current station to path and mark it as visited.
         path.Add(current);
@@ -26,6 +27,18 @@ public class DepthFirstSearch
 
         foreach (var edge in outgoingEdges)
         {
+            if (brokenLines.Count > 0)
+            {
+                // Check if there is ANY route on this edge that is NOT in the brokenLines list.
+                bool hasWorkingRoute = edge.Property.RouteNames.Any(route => !brokenLines.Contains(route));
+
+                if (!hasWorkingRoute)
+                {
+                    // Every single train line running on this track is broken. No train can cross.
+                    continue; 
+                }
+            }
+            
             var neighbor = edge.Property.Target;
 
             // When the visited IDs don't contain the neighbour ID (to avoid loop), we call FindPath again with the 
@@ -33,8 +46,7 @@ public class DepthFirstSearch
             if (!_visitedIds.Contains(neighbor.Property.Id))
             {
                 // Recursive call
-                if (FindPath(graph, neighbor, target, path))
-                    return true;
+                if (FindPath(graph, neighbor, target, path, brokenLines)) return true;
             }
         }
 

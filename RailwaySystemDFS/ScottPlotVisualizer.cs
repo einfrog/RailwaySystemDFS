@@ -44,12 +44,10 @@ public static class ScottPlotVisualizer
             }
         }
 
-        string baseDir = Environment.CurrentDirectory;
-
-        // Navigate to root folder
-        string projectRoot = Directory.GetParent(baseDir)?.Parent?.Parent?.FullName ?? baseDir;
-
-        // Combine root path with new Folder name, create Directory if it doesn't exist
+        string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+        
+        string projectRoot = Path.GetFullPath(Path.Combine(exeDir, "..", "..", ".."));
+        
         string folderPath = Path.Combine(projectRoot, "ResultDiagrams");
         Directory.CreateDirectory(folderPath);
 
@@ -125,12 +123,10 @@ public static class ScottPlotVisualizer
             }
         }
 
-        string baseDir = Environment.CurrentDirectory;
-
-        // Navigate to root folder
-        string projectRoot = Directory.GetParent(baseDir)?.Parent?.Parent?.FullName ?? baseDir;
-
-        // Combine root path with new Folder name, create Directory if it doesn't exist
+        string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+        
+        string projectRoot = Path.GetFullPath(Path.Combine(exeDir, "..", "..", ".."));
+        
         string folderPath = Path.Combine(projectRoot, "ResultDiagrams");
         Directory.CreateDirectory(folderPath);
 
