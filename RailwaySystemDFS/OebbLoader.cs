@@ -16,10 +16,8 @@ public class OebbLoader
         // Read in all lines from the stops.txt
         // It contains all stops reported by the ÖBB and has the fields:
         // stop_id,stop_name,stop_lat,stop_lon,zone_id,location_type,parent_station,level_id,platform_code
-
-        // TODO: change to relative path
         var stopLines = File
-            .ReadAllLines("C:\\Users\\johan\\Dev\\RailwaySystemDFS\\RailwaySystemDFS\\Assets\\stops.txt").Skip(1);
+            .ReadAllLines("./Assets/stops.txt").Skip(1);
 
         // There are some outliers in the data that are obviously not in Austria.
         // To clean the data I define minLat, maxLat, minLon and maxLon.
@@ -51,7 +49,6 @@ public class OebbLoader
                     (id.StartsWith($"at:{_laender[0]}") ||
                      id.StartsWith($"at:{_laender[1]}") ||
                      id.StartsWith($"at:{_laender[2]}"))) 
-                    // TODO: provide easy configurability for Bundesländer (IDs per Haltestellenverzeichnis)
                 {
                     var v = graph.AddVertex(name);
                     v.Property.StopId = id;
@@ -67,11 +64,10 @@ public class OebbLoader
             }
         }
 
-        // TODO: change to relative path
         // In the stop_times.txt, the timetable provided by the ÖBB is contained.
         // It has the fields: trip_id,arrival_time,departure_time,stop_id,stop_sequence,stop_headsign,pickup_type,drop_off_type,shape_dist_traveled
         var timeLines = File
-            .ReadAllLines("C:\\Users\\johan\\Dev\\RailwaySystemDFS\\RailwaySystemDFS\\Assets\\stop_times.txt").Skip(1);
+            .ReadAllLines("./Assets/stop_times.txt").Skip(1);
 
         // As per the GTFS notation, stop_times contains the info which stop is made at which time (among other things).
         // For each line, it leads with the trip_id. When the ID changes, it means we are no longer on the same train.
@@ -80,8 +76,7 @@ public class OebbLoader
         // Each line only provides the target of the edge (the stop that is reached).
         // For the source vertex we keep track of lastStation.
         Vertex<StationProperty>? lastStation = null;
-
-        // TODO: change for easy configurability
+        
         foreach (var line in timeLines)
         {
             var columns = line.Split(',');
