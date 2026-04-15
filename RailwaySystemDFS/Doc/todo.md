@@ -24,11 +24,13 @@
   4. Reflection on the project (approx. 1 min)
 
 # TODO
-- refactor DFS
-- somehow keep track of tripIDs to specify which line is "broken down"
+- refactor DFS✅
+- somehow keep track of tripIDs to specify which line is "broken down"✅
 - relative paths for .txt files
 - fix console issues for dotnet run
 - fix file path saving location for result diagrams
+- accurate list of taken lines
+- find good connection to show why DFS makes sense
 
 
 

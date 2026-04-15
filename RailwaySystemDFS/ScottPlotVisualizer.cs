@@ -53,8 +53,10 @@ public static class ScottPlotVisualizer
 
         string fullFilePath = Path.Combine(folderPath, fileName);
 
+        myPlot.XLabel("Longitude");
+        myPlot.YLabel("Latitude");
+        
         myPlot.Title("Geographic ÖBB Network Map");
-        // Autoscale because we are working with coordinates.
         myPlot.Axes.AutoScale();
         myPlot.SavePng(fullFilePath, 1200, 800);
         Console.WriteLine($"Graph of the specified railway network saved to {Path.GetFullPath(fullFilePath)}");
@@ -71,23 +73,23 @@ public static class ScottPlotVisualizer
 
         foreach (var edge in edges)
         {
-            var start = edge.Property.Source.Property;
-            var end = edge.Property.Target.Property;
+            var start = edge.Property.Source?.Property;
+            var end = edge.Property.Target?.Property;
 
             // Determine if this specific edge is part of the solution path
             bool isPathEdge = false;
             for (int i = 0; i < solutionPath.Count - 1; i++)
             {
                 // Check both directions just in case (Source->Target or Target->Source)
-                if ((solutionPath[i].Property.Id == edge.Property.Source.Property.Id &&
-                     solutionPath[i + 1].Property.Id == edge.Property.Target.Property.Id))
+                if ((solutionPath[i].Property.Id == edge.Property.Source?.Property.Id &&
+                     solutionPath[i + 1].Property.Id == edge.Property.Target?.Property.Id))
                 {
                     isPathEdge = true;
                     break;
                 }
             }
 
-            var line = myPlot.Add.Line(start.Longitude, start.Latitude, end.Longitude, end.Latitude);
+            var line = myPlot.Add.Line(start!.Longitude, start.Latitude, end!.Longitude, end.Latitude);
 
             if (isPathEdge)
             {
@@ -131,6 +133,9 @@ public static class ScottPlotVisualizer
         Directory.CreateDirectory(folderPath);
 
         string fullFilePath = Path.Combine(folderPath, fileName);
+        
+        myPlot.XLabel("Longitude");
+        myPlot.YLabel("Latitude");
         
         myPlot.Title("DFS Result");
         myPlot.Axes.AutoScale();

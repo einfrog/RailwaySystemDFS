@@ -56,10 +56,7 @@ public class OebbLoader
                     v.Property.Longitude = lon;
 
                     string cleanedId = string.Join(":", id.Split(':').Take(3));
-                    if (!stopLookup.ContainsKey(cleanedId))
-                    {
-                        stopLookup[cleanedId] = v;
-                    }
+                    stopLookup.TryAdd(cleanedId, v);
                 }
             }
         }
@@ -115,7 +112,7 @@ public class OebbLoader
                     else
                     {
                         // New train track
-                        var newEdge = graph.AddEdge(lastStation, currentStation);
+                        var newEdge = graph.AddEdge(lastStation, currentStation)!;
                         newEdge.Property.TripId = currentTripId;
                         newEdge.Property.RouteNames.Add(routeName);
                     }

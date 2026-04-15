@@ -4,8 +4,7 @@ namespace RailwaySystemDFS;
 
 class Program
 {
-    // TODO: why async?
-    static async Task Main(string[] args)
+    static void Main(string[] args)
     {
         var network = new Graph<StationProperty, RailEdgeProperty>();
         var loader = new OebbLoader();
@@ -15,7 +14,7 @@ class Program
         loader.LoadOebbGraph(network);
         Console.WriteLine($"Graph loaded with {network.Vertices.Count} vertices and {network.Edges.Count} edges.");
 
-        ScottPlotVisualizer.VisualizeGraph(network, "oebbnetz.png");
+        ScottPlotVisualizer.VisualizeGraph(network, "oebb_netz.png");
 
         Vertex<StationProperty>? start;
         Vertex<StationProperty>? end;
@@ -31,84 +30,69 @@ class Program
             }
         } while (start == end);
 
-        if (start != null && end != null)
+
+        HashSet<string> brokenLines = new(StringComparer.OrdinalIgnoreCase);
+        Console.WriteLine("\n--- Block Train Lines ---");
+        Console.WriteLine(
+            "You can block multiple lines. Press Enter with an empty input to finish and run the search.");
+
+        while (true)
         {
-            HashSet<string> brokenLines = new(StringComparer.OrdinalIgnoreCase);
-            Console.WriteLine("\n--- Block Train Lines ---");
-            Console.WriteLine(
-                "You can block multiple lines. Press Enter with an empty input to finish and run the search.");
+            string brokenLine = GetRouteFromUser(network, "broken train line");
 
-            while (true)
+            if (string.IsNullOrWhiteSpace(brokenLine))
             {
-                string brokenLine = GetRouteFromUser(network, "broken train line") ?? "";
-
-                if (string.IsNullOrWhiteSpace(brokenLine))
-                {
-                    break;
-                }
-
-                if (brokenLines.Add(brokenLine))
-                {
-                    Console.WriteLine($"\n[ADDED] Line '{brokenLine}' is now blocked.");
-                }
-                else
-                {
-                    Console.WriteLine($"\nLine '{brokenLine}' is already blocked!");
-                }
+                break;
             }
 
-            Console.WriteLine($"Initiating DFS: {start.Property.Name} -> {end.Property.Name}");
-
-            if (brokenLines.Count > 0)
+            if (brokenLines.Add(brokenLine))
             {
-                Console.WriteLine($"Simulating breakdown of lines: {string.Join(", ", brokenLines)}");
-            }
-
-            var dfs = new DepthFirstSearch();
-            List<Vertex<StationProperty>> path = new();
-
-            if (dfs.FindPath(network, start, end, path, brokenLines))
-            {
-                Console.WriteLine("[DFS SUCCESS] Route found:");
-                Console.WriteLine(string.Join(" -> ", path.Select(v => v.Property.Name)));
-                
-                // TODO: print taken routes
-                HashSet<string> usedLines = new(StringComparer.OrdinalIgnoreCase);
-
-                for (int i = 0; i < path.Count - 1; i++)
-                {
-                    var currentStation = path[i];
-                    var nextStation = path[i + 1];
-
-                    var edge = network.GetEdges().FirstOrDefault(e => 
-                        e.Property.Source.Property.Id == currentStation.Property.Id && 
-                        e.Property.Target.Property.Id == nextStation.Property.Id);
-
-                    if (edge != null)
-                    {
-                        // Find a valid line and add it to our collection
-                        string takenRoute = edge.Property.RouteNames.FirstOrDefault(r => !brokenLines.Contains(r)) ?? "Unknown";
-                        usedLines.Add(takenRoute);
-                    }
-                }
-
-                // Print the summary
-                Console.WriteLine($"Taken Routes: {string.Join(", ", usedLines)}");
-
-                ScottPlotVisualizer.VisualizePath(network, path, "oebb_result_path.png");
+                Console.WriteLine($"\n[ADDED] Line '{brokenLine}' is now blocked.");
             }
             else
             {
-                if (brokenLines.Count == 0)
-                    Console.WriteLine("\n[DFS FAILED] No path exists between these stations.");
-                else
-                    Console.WriteLine($"\n[DFS FAILED] No alternative path exists with these lines broken.");
+                Console.WriteLine($"\nLine '{brokenLine}' is already blocked!");
             }
+        }
+
+        Console.WriteLine($"Initiating DFS: {start.Property.Name} -> {end.Property.Name}");
+
+        if (brokenLines.Count > 0)
+        {
+            Console.WriteLine($"Simulating breakdown of lines: {string.Join(", ", brokenLines)}");
+        }
+
+        var dfs = new DepthFirstSearch();
+        List<Vertex<StationProperty>> path = new();
+        List<string> takenRoutes = new();
+
+        if (dfs.FindPath(network, start, end, path, takenRoutes, brokenLines))
+        {
+            Console.WriteLine("[DFS SUCCESS] Route found:");
+
+            // Log the taken routes.
+            for (int i = 0; i < takenRoutes.Count; i++)
+            {
+                Console.WriteLine(
+                    $"{i + 1}. {path[i].Property.Name} --[{takenRoutes[i]}]--> {path[i + 1].Property.Name}");
+            }
+
+            HashSet<string> uniqueLines = new(takenRoutes, StringComparer.OrdinalIgnoreCase);
+            Console.WriteLine($"\nTaken Routes Summary: {string.Join(", ", uniqueLines)}");
+
+            ScottPlotVisualizer.VisualizePath(network, path, "oebb_result_path.png");
+        }
+        else
+        {
+            if (brokenLines.Count == 0)
+                Console.WriteLine("\n[DFS FAILED] No path exists between these stations.");
+            else
+                Console.WriteLine("\n[DFS FAILED] No alternative path exists with these lines broken.");
         }
     }
 
     // Because I need the exact names from the stops.txt, I need to validate user input.
-    static Vertex<StationProperty>? GetStationFromUser(Graph<StationProperty, RailEdgeProperty> graph, string label)
+    static Vertex<StationProperty> GetStationFromUser(Graph<StationProperty, RailEdgeProperty> graph, string label)
     {
         // Purposefully create an absolute loop, so the method continues until a valid station is found.
         while (true)
@@ -167,7 +151,7 @@ class Program
         }
     }
 
-    static string? GetRouteFromUser(Graph<StationProperty, RailEdgeProperty> graph, string label)
+    static string GetRouteFromUser(Graph<StationProperty, RailEdgeProperty> graph, string label)
     {
         // Extract all unique route names from the edges in the graph
         var allRoutes = graph.GetEdges()
