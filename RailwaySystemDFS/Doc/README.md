@@ -14,6 +14,7 @@ and its regions would have to be adapted.
 ### Prerequisites
 
 - ensure you have a .NET 10 version or later installed.
+- install the ScottPlot package via dotnet add package ScottPlot
 
 ### Installation
 

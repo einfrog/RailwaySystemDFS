@@ -68,6 +68,9 @@ In order to give this project a reason to implement DFS instead of another algor
 way it is no longer about the most efficient route, but moreso about whether commuting from point A to point B is even
 possible, which DFS is useful for.
 
+The relationship between classes can be described as such:
+![Class Diagram](ClassDiagram.png)
+
 ## Work with:
 
 None of my colleagues directly helped me with my project, however by discussing their ideas and projects they aided me in
