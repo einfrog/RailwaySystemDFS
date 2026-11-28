@@ -44,10 +44,10 @@ One recommended configuration to try the usefulness of this application is this:
 1. Choose Wels Hauptbahnhof as start and Payerbach-Reichenau Bahnhof as end destination.
 2. Run it first without any blocked lines. You will see it takes the routes S1, S60, R95, S4 and produces this resut
    diagram:
-   ![1st Result Path](oebb_result_path_1.png)
+   ![1st Result Path](https://github.com/einfrog/RailwaySystemDFS/blob/main/RailwaySystemDFS/Doc/oebb_result_path_1.png)
 3. Run the program a second time with start Wien Meidling and end Wiender Neustadt and block the lines: R58 and R5
 4. You will see it still finds a possible path around the broken lines and produces this result path:
-   ![2nd Result Path](oebb_result_path_2.png)
+   ![2nd Result Path](https://github.com/einfrog/RailwaySystemDFS/blob/main/RailwaySystemDFS/Doc/oebb_result_path_2.png)
 
 ## Roadmap
 
